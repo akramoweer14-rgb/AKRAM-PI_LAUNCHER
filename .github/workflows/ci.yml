@@ -1,0 +1,29 @@
+name: ⚡ CI
+
+# Dependencies:
+#   - SocketDev/socket-registry/.github/workflows/ci.yml
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Run CI Pipeline
+    uses: SocketDev/socket-registry/.github/workflows/ci.yml@4d04d84280123c9feb94b44a5b0c6637df27f49e # main
+    with:
+      fail-fast: false
+      lint-script: 'pnpm run lint --all'
+      node-versions: '["24.10.0"]'
+      os-versions: '["ubuntu-latest", "windows-latest"]'
+      test-script: 'pnpm run test --all'
+      test-setup-script: 'pnpm run build'
+      type-check-script: 'pnpm run check'
+      type-check-setup-script: 'pnpm run build'
