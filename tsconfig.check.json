@@ -1,0 +1,16 @@
+{
+  "extends": "./.config/tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "declarationMap": false,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "types": ["vitest/globals", "node"],
+    "verbatimModuleSyntax": false
+  },
+  "include": ["./**/*.ts", "./**/*.mts"],
+  "exclude": ["./**/.cache/**", "./**/node_modules/**/*"]
+}

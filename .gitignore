@@ -1,0 +1,110 @@
+# OS files
+.DS_Store
+._.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+
+# Environment & config
+/.claude/*
+!/.claude/agents/
+!/.claude/commands/
+!/.claude/ops/
+!/.claude/skills/
+!/.claude/hooks/
+!/.claude/settings.json
+/.env
+/.env.local
+/.env.*.local
+/.node-version
+/.nvm
+/.pnpmfile.cjs
+
+# Build artifacts
+/.type-coverage
+/coverage
+/coverage-isolated
+**/dist
+**/*.tsbuildinfo
+*.d.ts
+*.d.ts.map
+
+# Temporary files
+*.tmp
+.*.tmp
+**/*.tmp
+*.log
+*.pid
+*.seed
+*.pid.lock
+*~
+.temp
+.tmp
+
+# Editor files
+/.vscode
+*.swp
+*.swo
+#*#
+.#*
+*#
+.*.sw?
+*.sublime-*
+.idea
+
+.eslintcache
+.tsbuildinfo
+
+# Runtime (includes node_modules/.cache/ where vitest etc.
+# store scratch dirs — cleared by pnpm install automatically).
+node_modules
+**/node_modules
+# Defensive cache ignore — Node compile-cache, corepack, and other
+# tools occasionally drop scratch dirs into a project-local .cache/.
+**/.cache/
+
+# Misc temporary/generated files
+Do
+TODO
+NOTES
+scratch.*
+test-output.*
+
+# Allow specific files
+!/.vscode/extensions.json
+!api*.d.ts
+!src/types/**/*.d.ts
+
+# ─── BEGIN fleet-canonical (managed by socket-wheelhouse sync) ──
+# Managed by socket-wheelhouse. Don't edit locally — edit upstream
+# in scripts/sync-scaffolding/checks/gitignore-fleet-block.mts and
+# re-cascade via `pnpm run sync`. Project-specific ignores stay
+# OUTSIDE this block; the fixer preserves them.
+# Per-machine Claude Code permission config + log dirs stay ignored;
+# the cascaded subdirs (agents, commands, hooks, settings.json, skills)
+# are explicitly re-included so the wheelhouse cascade can ship them.
+/.claude/*
+!/.claude/agents/
+!/.claude/commands/
+!/.claude/hooks/
+!/.claude/settings.json
+!/.claude/skills/
+
+# OS noise
+.DS_Store
+._.DS_Store
+Thumbs.db
+
+# Build outputs — universal across the fleet. Project-specific
+# variants (e.g. a non-standard dist path) go OUTSIDE this block.
+**/build/
+**/coverage/
+**/dist/
+**/.cache/
+
+# Node
+node_modules/
+npm-debug.log
+pnpm-debug.log
+*.tgz
+# ─── END fleet-canonical ────────────────────────────────────────
