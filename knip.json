@@ -1,0 +1,5 @@
+{
+  "entry": ["scripts/*.mjs", "src/index.ts", "test/*.test.ts", "*.js"],
+  "project": ["scripts/**", "src/**", "test/**"],
+  "ignore": ["dist/**"]
+}
