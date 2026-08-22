@@ -1,0 +1,265 @@
+# Examples
+
+## Package Analysis
+
+### Single Package
+
+```typescript
+import { SocketSdk } from '@socketsecurity/sdk'
+
+const client = new SocketSdk('your-api-key')
+
+const result = await client.getScoreByNpmPackage('express', '4.18.0')
+if (result.success) {
+  console.log(`Score: ${result.data.score}/100`)
+}
+
+const issues = await client.getIssuesByNpmPackage('express', '4.18.0')
+if (issues.success) {
+  issues.data.issues.forEach(i =>
+    console.log(`[${i.severity}] ${i.type}: ${i.description}`)
+  )
+}
+```
+
+### Batch Analysis
+
+```typescript
+const result = await client.batchPackageFetch({
+  components: [
+    { purl: 'pkg:npm/express@4.18.0' },
+    { purl: 'pkg:npm/react@18.0.0' }
+  ]
+})
+
+if (result.success) {
+  result.data.forEach(pkg =>
+    console.log(`${pkg.name}@${pkg.version}: ${pkg.score}`)
+  )
+}
+```
+
+### Streaming
+
+```typescript
+const stream = client.batchPackageStream(
+  { components: packages },
+  { concurrency: 10 }
+)
+
+for await (const result of stream) {
+  if (result.success && result.data.score < 70) {
+    console.log(`⚠️ ${result.data.name}: ${result.data.score}`)
+  }
+}
+```
+
+## Scanning
+
+### Full Scan
+
+```typescript
+const scan = await client.createOrgFullScan(
+  'my-org',
+  ['package.json', 'package-lock.json'],
+  process.cwd()
+)
+
+if (scan.success) {
+  // Poll for completion
+  while (true) {
+    const status = await client.getOrgFullScanMetadata('my-org', scan.data.id)
+    if (status.success && status.data.status === 'completed') break
+    await new Promise(r => setTimeout(r, 5000))
+  }
+
+  const data = await client.getOrgFullScanBuffered('my-org', scan.data.id)
+  if (data.success) {
+    console.log(`Found ${data.data.packages.length} packages`)
+  }
+}
+```
+
+### Diff Scans
+
+```typescript
+const diffScan = await client.createOrgDiffScanFromIds('my-org', {
+  from: 'scan_baseline',
+  to: 'scan_current'
+})
+
+if (diffScan.success) {
+  const diff = await client.getDiffScanById('my-org', diffScan.data.id)
+  if (diff.success) {
+    console.log(`Added: ${diff.data.added.length}`)
+    console.log(`Removed: ${diff.data.removed.length}`)
+    console.log(`Changed: ${diff.data.changed.length}`)
+  }
+}
+```
+
+## Organization
+
+### Repositories
+
+```typescript
+const repos = await client.getOrgRepoList('my-org', { limit: 100 })
+
+if (repos.success) {
+  repos.data.repositories.forEach(repo =>
+    console.log(`${repo.name}: ${repo.default_branch}`)
+  )
+}
+
+// Create repository
+const created = await client.createOrgRepo('my-org', {
+  name: 'new-project',
+  default_branch: 'main'
+})
+
+// Update repository
+if (created.success) {
+  await client.updateOrgRepo('my-org', 'new-project', {
+    homepage: 'https://example.com'
+  })
+}
+```
+
+## Policy
+
+### Security & License
+
+```typescript
+// Update security policy
+await client.updateOrgSecurityPolicy('my-org', {
+  securityPolicyRules: {
+    malware: { action: 'error' },
+    vulnerability: { action: 'warn' }
+  }
+})
+
+// Update license policy
+await client.updateOrgLicensePolicy('my-org', {
+  allowed: ['MIT', 'Apache-2.0'],
+  restricted: ['GPL-3.0']
+})
+```
+
+## Analytics
+
+```typescript
+// Organization analytics
+const analytics = await client.getOrgAnalytics('30d')
+if (analytics.success) {
+  analytics.data.forEach(day =>
+    console.log(`${day.date}: ${day.scans} scans`)
+  )
+}
+
+// Audit log
+const audit = await client.getAuditLogEvents('my-org', { limit: 50 })
+if (audit.success) {
+  audit.data.events.forEach(e =>
+    console.log(`${e.timestamp}: ${e.action}`)
+  )
+}
+```
+
+## Tokens
+
+```typescript
+// Create token
+const token = await client.postAPIToken('my-org', {
+  name: 'CI/CD',
+  scopes: ['read:scans', 'write:scans']
+})
+
+// Rotate token
+if (token.success) {
+  await client.postAPITokensRotate('my-org', token.data.id)
+}
+
+// List tokens
+const tokens = await client.getAPITokens('my-org')
+if (tokens.success) {
+  tokens.data.tokens.forEach(t => console.log(t.name))
+}
+```
+
+## SBOM Export
+
+```typescript
+// CycloneDX
+const cdx = await client.exportCDX('my-org', 'scan_123')
+if (cdx.success) {
+  await writeFile('sbom.json', JSON.stringify(cdx.data, null, 2))
+}
+
+// SPDX
+const spdx = await client.exportSPDX('my-org', 'scan_123')
+if (spdx.success) {
+  await writeFile('spdx.json', JSON.stringify(spdx.data, null, 2))
+}
+```
+
+## Error Handling
+
+```typescript
+const result = await client.getScoreByNpmPackage('express', '4.18.0')
+
+if (!result.success) {
+  switch (result.status) {
+    case 404: console.error('Not found'); break
+    case 401: console.error('Invalid token'); break
+    case 429: console.error('Rate limit'); break
+    default: console.error(result.error)
+  }
+}
+```
+
+## Configuration
+
+```typescript
+// Production
+const prod = new SocketSdk('key', {
+  retries: 5,
+  retryDelay: 2000,
+  timeout: 60000
+})
+
+// Testing
+const test = new SocketSdk('key', {
+  retries: 0,
+  timeout: 5000
+})
+```
+
+## Streaming
+
+```typescript
+import { createWriteStream } from 'fs'
+
+// Stream to file
+await client.streamOrgFullScan(
+  'my-org',
+  'scan_large',
+  createWriteStream('scan.json')
+)
+
+// Custom processing
+const response = await client.getApi('/endpoint', {
+  responseType: 'response'
+})
+
+if (response.success) {
+  for await (const chunk of response.data) {
+    // Process chunk
+  }
+}
+```
+
+## See Also
+
+- [API Reference](./API.md) - Complete API documentation
+- [Quota Management](./QUOTA.md) - Quota utilities and cost management
+- [Testing Utilities](./TESTING.md) - Testing helpers and mocks
