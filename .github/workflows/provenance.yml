@@ -1,0 +1,45 @@
+name: 📦 Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist-tag:
+        description: 'Dist-tag (latest, next, beta, canary, backport, etc.)'
+        required: false
+        default: 'latest'
+        type: string
+      debug:
+        description: 'Enable debug output'
+        required: false
+        default: '0'
+        type: string
+        options:
+          - '0'
+          - '1'
+
+permissions: {}
+
+# Serialize publishes per dist-tag. Two concurrent dispatches with the
+# same tag would race on `npm publish` (one wins, the other 409s after
+# the GitHub release is already cut). Don't cancel an in-flight publish
+# — wait for it to finish so the second dispatch can decide whether the
+# version it wanted is still needed.
+concurrency:
+  group: publish-${{ inputs.dist-tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    permissions:
+      contents: write # To create GitHub releases
+      id-token: write # For npm trusted publishing via OIDC
+    uses: SocketDev/socket-registry/.github/workflows/provenance.yml@370a9ebc52ccb7fcc95552ebbd3a414021ebe889 # main (2026-05-28)
+    with:
+      debug: ${{ inputs.debug }}
+      dist-tag: ${{ inputs.dist-tag }}
+      package-name: '@socketsecurity/sdk'
+      publish-script: 'publish:ci'
+      setup-script: 'ci:validate'
+      use-trusted-publishing: true
+    secrets:
+      SOCKET_API_TOKEN: ${{ secrets.SOCKET_API_TOKEN }}
