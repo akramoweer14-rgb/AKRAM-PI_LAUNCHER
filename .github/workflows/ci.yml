@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  c
     name: Run CI Pipeline
     uses: SocketDev/socket-registry/.github/workflows/ci.yml@96c2a403934488b2b1d6127e44f65fd2c36c1150 # main
   
